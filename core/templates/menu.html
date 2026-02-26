@@ -1,0 +1,374 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Maintenance Predictor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+/* ===== RESET ===== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Arial, sans-serif;
+}
+
+body{
+    background:#eef1f5;
+}
+
+/* ===== LAYOUT ===== */
+.layout{
+    display:flex;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+    width:240px;
+    background:#1c1f26;
+    color:white;
+    position:fixed;
+    height:100vh;
+    padding-top:25px;
+}
+
+.sidebar h2{
+    text-align:center;
+    margin-bottom:30px;
+    font-size:18px;
+    font-weight:600;
+}
+
+.sidebar a{
+    display:block;
+    color:#cfd8dc;
+    text-decoration:none;
+    padding:14px 25px;
+    font-size:15px;
+    transition:0.3s;
+}
+
+.sidebar a:hover{
+    background:#2c313c;
+    color:white;
+    padding-left:30px;
+}
+
+/* ===== MAIN ===== */
+.main{
+    margin-left:240px;
+    width:100%;
+}
+
+/* ===== HEADER ===== */
+.header{
+    background:#1c1f26;
+    color:white;
+    padding:18px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:20px;
+    font-weight:600;
+    position:fixed;
+    width:calc(100% - 240px);
+    top:0;
+    z-index:1000;
+}
+
+/* ===== PROFILE ===== */
+.profile{
+    position:relative;
+    cursor:pointer;
+}
+
+.profile img{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+}
+
+/* ===== DROPDOWN ===== */
+.dropdown{
+    position:absolute;
+    right:0;
+    top:50px;
+    background:white;
+    width:160px;
+    border-radius:8px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.15);
+    display:none;
+    overflow:hidden;
+}
+
+.dropdown a{
+    display:block;
+    padding:12px;
+    text-decoration:none;
+    color:#333;
+    font-size:14px;
+}
+
+.dropdown a:hover{
+    background:#f4f6f9;
+}
+
+/* ===== CONTENT ===== */
+.content{
+    margin-top:90px;
+    padding:40px 60px;
+}
+
+/* ===== CARD ===== */
+.card{
+    background:white;
+    padding:50px;
+    border-radius:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.07);
+}
+
+/* ===== BANNER IMAGE ===== */
+.banner-img{
+    width:100%;
+    height:auto;
+    max-height:500px;
+    object-fit:contain;
+    border-radius:8px;
+    margin-bottom:30px;
+}
+
+/* ===== TEXT ===== */
+.section-title{
+    font-size:28px;
+    margin-bottom:15px;
+}
+
+.intro{
+    font-size:16px;
+    color:#555;
+    margin-bottom:30px;
+    line-height:1.7;
+}
+
+.section-heading{
+    margin:30px 0 20px;
+    font-size:22px;
+}
+
+/* ===== INFO BOX ===== */
+.info-box{
+    background:#f4f6f9;
+    padding:20px;
+    border-left:5px solid #1c1f26;
+    border-radius:6px;
+    margin-bottom:30px;
+}
+
+.info-box.success{
+    border-left:5px solid #2e7d32;
+}
+
+.info-box ul{
+    margin-left:20px;
+    margin-top:10px;
+}
+
+.info-box li{
+    margin-bottom:8px;
+}
+
+/* ===== FEATURES GRID (3 x 3) ===== */
+.features-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.feature-card{
+    background:white;
+    padding:25px;
+    border-radius:8px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.05);
+    transition:0.3s;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    min-height:160px;
+}
+
+.feature-card:hover{
+    transform:translateY(-6px);
+}
+
+.feature-card h4{
+    margin-bottom:10px;
+}
+
+.feature-card p{
+    font-size:14px;
+    color:#555;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:992px){
+    .features-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:576px){
+    .sidebar{
+        display:none;
+    }
+
+    .main{
+        margin-left:0;
+    }
+
+    .header{
+        width:100%;
+    }
+
+    .features-grid{
+        grid-template-columns:repeat(1,1fr);
+    }
+
+    .content{
+        padding:20px;
+    }
+
+    .card{
+        padding:25px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<div class="sidebar">
+    <h2>Dashboard</h2>
+    <a href="{% url 'register' %}">Add Machine</a>
+    <a href="{% url 'machine_list' %}">
+    Machine List
+</a>
+    <a href="{% url 'predictive'%}">Predictive Maintenance Status</a>
+    <a href="{% url 'machinehealth'%}">Machine Health Dashboard</a>
+    <a href="{% url 'maintainancealert'%}">Maintenance Alerts</a>
+    <a href="{% url 'schedule'%}">Schedule Maintenance</a>
+    <a href="{% url 'reportissue'%}">Report Issues</a>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+    <div>Smart Maintenance System</div>
+
+    <div class="profile" onclick="toggleMenu()">
+        <img src="https://img.icons8.com/ios-filled/50/ffffff/user-male-circle.png"/>
+        <div class="dropdown" id="dropdownMenu">
+            <a href="{% url 'login' %}">Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+<div class="card">
+
+<h2 class="section-title">Smart Maintenance System</h2>
+
+<p class="intro">
+Smart Maintenance System improves machine reliability,
+reduces downtime and optimizes efficiency using predictive analytics.
+</p>
+<img src="\static\images\img11.jpg" alt="Maintenance" class="banner-img">
+
+
+<div class="info-box">
+<h3>Objectives</h3>
+<ul>
+<li>Reduce breakdowns</li>
+<li>Minimize maintenance cost</li>
+<li>Increase lifespan</li>
+<li>Efficient scheduling</li>
+<li>Real-time alerts</li>
+<li>Data-driven decisions</li>
+</ul>
+</div>
+
+<h3 class="section-heading">Key Features</h3>
+
+<div class="features-grid">
+
+<div class="feature-card">
+<h4>Machine Registration</h4>
+<p>Manage machine details and operating hours.</p>
+</div>
+
+<div class="feature-card">
+<h4>Maintenance History</h4>
+<p>Track services, technicians and downtime.</p>
+</div>
+
+<div class="feature-card">
+<h4>Predictive Analytics</h4>
+<p>Predict failures before breakdown.</p>
+</div>
+
+<div class="feature-card">
+<h4>Health Dashboard</h4>
+<p>Monitor risk indicators and health score.</p>
+</div>
+
+<div class="feature-card">
+<h4>Alerts & Notifications</h4>
+<p>Instant abnormal activity alerts.</p>
+</div>
+
+<div class="feature-card">
+<h4>Cost Reporting</h4>
+<p>Generate maintenance financial reports.</p>
+</div>
+
+</div>
+
+<div class="info-box success">
+<h3>Advantages</h3>
+<ul>
+<li>Reduced downtime</li>
+<li>Improved reliability</li>
+<li>Higher efficiency</li>
+<li>Lower repair costs</li>
+<li>Better safety</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function toggleMenu() {
+    var menu = document.getElementById("dropdownMenu");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+window.onclick = function(event) {
+    if (!event.target.closest('.profile')) {
+        document.getElementById("dropdownMenu").style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+ {% load static %}
+<DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Maintenance Predictor - Feedback</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ===== Global Styles ===== */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(to right, #1f4037, #99f2c8);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+/* ===== Title ===== */
+h2 {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 30px;
+    font-size: 32px;
+    text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+}
+
+/* ===== Form Container ===== */
+.feedback-container {
+    max-width: 600px;
+    width: 100%;
+    background-color: #ffffff;
+    padding: 35px 30px;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* ===== Fade In Animation ===== */
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(-20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Labels & Inputs ===== */
+label {
+    font-weight: 500;
+    margin-top: 15px;
+    display: block;
+    color: #2c3e50;
+}
+
+select, textarea, input[type="file"], input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1.5px solid #ccc;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+}
+
+select:focus, textarea:focus, input:focus {
+    outline: none;
+    border-color: #1f4037;
+    box-shadow: 0 0 8px rgba(31,64,55,0.3);
+}
+
+/* ===== Textarea ===== */
+textarea {
+    resize: none;
+    height: 120px;
+}
+
+/* ===== File Preview ===== */
+.file-preview {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    gap: 10px;
+}
+
+.file-preview img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* ===== Button ===== */
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 500;
+    background-color: #1f4037;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+button:hover {
+    background-color: #145a32;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* ===== Status Message ===== */
+.status-message {
+    margin-top: 20px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    min-height: 22px;
+}
+
+/* ===== Character Counter ===== */
+.char-counter {
+    font-size: 13px;
+    color: #555;
+    text-align: right;
+    margin-top: 3px;
+}
+
+/* ===== Back to Home Button ===== */
+.back-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    color: #1f4037;
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    width: 200px;
+    margin: 30px auto 0 auto;
+    transition: background 0.3s, color 0.3s;
+}
+
+.back-btn:hover {
+    background: #1f4037;
+    color: #fff;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Report an Issue</h2>
+{% if message %}
+<h3 style="color:green;">{{ message }}</h3>
+{% endif %}
+
+<div class="feedback-container">
+    <form method="POST" action="{% url 'reportissue' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <label>Select Machine</label>
+    <select name="machine" required>
+        <option value="">Select Machine</option>
+        {% for machine in machines %}
+            <option value="{{ machine.id }}">
+                {{ machine.name }} ({{ machine.serial_number }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>Describe Issue</label>
+    <textarea name="description" placeholder="Describe the issue" required></textarea>
+
+    <label>Upload Image (optional)</label>
+    <input type="file" name="image">
+
+    <button type="submit">Submit Issue</button>
+</form>
+
+    <div class="status-message" id="statusMsg"></div>
+
+    <a href="{% url 'menu' %}" class="back-btn">⬅ Back to Home</a>
+</div>
+
+<script>
+const form = document.getElementById("feedbackForm");
+const fileInput = document.getElementById("image");
+const filePreview = document.getElementById("filePreview");
+const statusMsg = document.getElementById("statusMsg");
+const issue = document.getElementById("issue");
+const charCounter = document.getElementById("charCounter");
+
+// Character counter
+issue.addEventListener("input", () => {
+    charCounter.innerText = ${issue.value.length} / 500;
+});
+
+// File preview
+fileInput.addEventListener("change", () => {
+    filePreview.innerHTML = "";
+    const file = fileInput.files[0];
+    if (file) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        filePreview.appendChild(img);
+    }
+});
+
+</script>
+
+</body>
+</html>

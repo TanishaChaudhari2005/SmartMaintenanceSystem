@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Maintenance Predictor - Alerts</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== Global Styles ===== */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(to right, #1f4037, #99f2c8);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(-20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #1f4037;
+}
+
+/* ===== Filter Buttons ===== */
+.filters {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filters button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    color: #fff;
+}
+
+.filters button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.filters .all { background-color: #3498db; }
+.filters .critical { background-color: #e74c3c; }
+.filters .warning { background-color: #f39c12; }
+
+/* ===== Alert Cards ===== */
+.alert {
+    padding: 20px 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    opacity: 1;
+    transition: all 0.5s ease;
+}
+
+.alert.critical { background-color: #fdecea; border-left: 6px solid #e74c3c; }
+.alert.warning { background-color: #fff6e5; border-left: 6px solid #f39c12; }
+
+.alert:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.alert strong { display: block; margin-bottom: 5px; color: #333; }
+
+/* ===== Resolved Alerts ===== */
+.resolved {
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.6s ease;
+}
+
+/* ===== Status Message ===== */
+.status {
+    text-align: center;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #1f4037;
+}
+
+/* ===== Progress Bar ===== */
+.progress-container {
+    height: 12px;
+    background-color: #e0e0e0;
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: #2ecc71;
+    text-align: center;
+    transition: width 1s ease-in-out;
+    border-radius: 10px;
+}
+
+/* ===== Back Button ===== */
+.back-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    color: #1f4037;
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    width: 200px;
+    margin: 30px auto 0 auto;
+    transition: background 0.3s, color 0.3s;
+}
+
+.back-btn:hover {
+    background: #1f4037;
+    color: #fff;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Maintenance Alerts</h2>
+
+    <!-- Filter Buttons -->
+    <div class="filters">
+        <button class="all" onclick="filterAlerts('all')">All</button>
+        <button class="critical" onclick="filterAlerts('critical')">Critical</button>
+        <button class="warning" onclick="filterAlerts('warning')">Warning</button>
+    </div>
+
+    <!-- Alerts -->
+    <div id="alertsContainer">
+        {% for alert in alerts %}
+    <div class="alert {{ alert.type }}">
+        <div>
+            <strong>{{ alert.type|title }}</strong>
+            {{ alert.message }}
+        </div>
+    </div>
+{% empty %}
+    <p style="text-align:center;">No maintenance alerts 🎉</p>
+{% endfor %}
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="status" id="statusMsg"></div>
+
+    <!-- Back to Home Button -->
+    <a href="{% url 'menu' %}" class="back-btn">⬅ Back to Home</a>
+</div>
+
+<script>
+let totalAlerts = 4;
+let resolvedCount = 0;
+
+// Resolve Alert Function
+function resolveAlert(alertId) {
+    const alertBox = document.getElementById(alertId);
+    alertBox.classList.add("resolved");
+    resolvedCount++;
+
+    // Update progress bar
+    const progress = (resolvedCount / totalAlerts) * 100;
+    const progressBar = document.getElementById("progressBar");
+    progressBar.style.width = progress + "%";
+
+    document.getElementById("statusMsg").innerText =
+        `Resolved ${resolvedCount} of ${totalAlerts} alerts.`;
+
+    // Remove from DOM after animation
+    setTimeout(() => { alertBox.style.display = 'none'; }, 600);
+}
+
+// Filter Alerts Function
+function filterAlerts(type) {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        if(type === 'all') {
+            alert.style.display = 'flex';
+        } else {
+            alert.style.display = alert.classList.contains(type) ? 'flex' : 'none';
+        }
+    });
+}
+</script>
+
+</body>
+</html>

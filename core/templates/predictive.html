@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Maintenance Predictor - Predictive Status</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    background: #fff;
+    max-width: 500px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+}
+
+h2 {
+    text-align: center;
+    color: #2c5364;
+    margin-bottom: 25px;
+}
+
+select, input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #2c5364;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #203a43;
+}
+
+.status-card {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f4f6f8;
+    display: none;
+}
+
+.progress-container {
+    background: #ddd;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    color: white;
+    text-align: center;
+    font-size: 12px;
+}
+
+.healthy { color: green; }
+.warning { color: orange; }
+.critical { color: red; }
+
+.back-btn {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #2c5364;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Predictive Maintenance Status</h2>
+
+    <select id="machineSelect">
+    <option value="">Select Machine</option>
+    {% for machine in machines %}
+        <option 
+            value="{{ machine.id }}"
+            data-usage="{{ machine.usage }}"
+            data-threshold="{{ machine.threshold }}"
+            data-status="{{ machine.status }}"
+        >
+            {{ machine.name }}
+        </option>
+    {% endfor %}
+    </select>
+    <input type="number" id="additionalHours" placeholder="Additional Usage Hours" min="0">
+
+    <button onclick="predictMaintenance()">Check Status</button>
+
+    <div class="status-card" id="statusCard">
+        <p><b>Last Service:</b> <span id="lastService"></span></p>
+        <p><b>Total Usage Hours:</b> <span id="totalHours"></span></p>
+        <p><b>Status:</b> <span id="statusText"></span></p>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <a href="{% url 'menu' %}" class="back-btn">⬅ Back to Home</a>
+</div>
+
+<script>
+function loadMachines() {
+    const machines = JSON.parse() || [];
+    const select = document.getElementById("machineSelect");
+    select.innerHTML = "<option value=''>Select Machine</option>";
+
+    machines.forEach((m, index) => {
+        select.innerHTML += `<option value="${index}">${m.name}</option>`;
+    });
+}
+
+function getLastService(machineName) {
+    const history = JSON.parse(localStorage.getItem("history")) || [];
+    const records = history.filter(r => r.machine === machineName);
+    if(records.length === 0) return "No previous service";
+
+    records.sort((a,b) => new Date(b.date) - new Date(a.date));
+    return records[0].date;
+}
+
+function predictMaintenance() {
+
+    const select = document.getElementById("machineSelect");
+    const option = select.options[select.selectedIndex];
+
+    if(select.value === "") {
+        alert("Select a machine.");
+        return;
+    }
+
+    const usage = parseInt(option.dataset.usage);
+    const threshold = parseInt(option.dataset.threshold);
+    const currentStatus = option.dataset.status;
+
+    const additionalHours = parseInt(document.getElementById("additionalHours").value) || 0;
+
+    const totalHours = usage + additionalHours;
+    const percent = (totalHours / threshold) * 100;
+
+    document.getElementById("totalHours").innerText = totalHours;
+    document.getElementById("lastService").innerText = "Check maintenance history";
+
+    const statusText = document.getElementById("statusText");
+    const progressBar = document.getElementById("progressBar");
+
+    let status = "";
+    let progressPercent = percent;
+
+    if(percent >= 100) {
+        status = "Critical – Immediate Maintenance Required";
+        statusText.className = "critical";
+        progressBar.style.background = "#d32f2f";
+    }
+    else if(percent >= 80) {
+        status = "Warning – Maintenance Due Soon";
+        statusText.className = "warning";
+        progressBar.style.background = "#f57c00";
+    }
+    else {
+        status = "Healthy – Machine Operating Normally";
+        statusText.className = "healthy";
+        progressBar.style.background = "#388e3c";
+    }
+
+    statusText.innerText = status;
+    progressBar.style.width = progressPercent + "%";
+    progressBar.innerText = Math.round(progressPercent) + "%";
+
+    document.getElementById("statusCard").style.display = "block";
+}
+
+window.onload = loadMachines;
+</script>
+
+</body>
+</html> 
+

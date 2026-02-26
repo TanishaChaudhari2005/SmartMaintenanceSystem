@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Machine List</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #2f5f4f, #8fd3a8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #ffffff;
+            width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2f5f4f;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th {
+            background-color: #2f5f4f;
+            color: white;
+            padding: 10px;
+        }
+
+        table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background-color: #f2f2f2;
+        }
+
+        .btn {
+            text-decoration: none;
+            background-color: #2f5f4f;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background-color: #244b3f;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #2f5f4f;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .no-data {
+            text-align: center;
+            margin-top: 15px;
+            color: gray;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="container">
+
+        <h2>Registered Machines</h2>
+
+        {% if machines %}
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Serial Number</th>
+                    <th>Usage Hours</th>
+                </tr>
+
+                {% for machine in machines %}
+                <tr>
+                    <td>{{ machine.name }}</td>
+                    <td>{{ machine.serial_number }}</td>
+                    <td>{{ machine.usage_hours }}</td>
+                    <td>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="no-data">No machines registered yet.</p>
+        {% endif %}
+
+        <a href="{% url 'menu' %}" class="back-link">⬅ Back to Menu</a>
+
+    </div>
+
+</body>
+</html>

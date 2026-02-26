@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Maintenance Predictor - Cost Analysis</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(to right, #283048, #859398);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+h2 {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 25px;
+    font-size: 32px;
+}
+
+.container {
+    max-width: 900px;
+    width: 100%;
+    background-color: #ffffff;
+    padding: 35px 25px;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.summary-cards {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.card {
+    flex: 1;
+    min-width: 180px;
+    background: linear-gradient(135deg, #2c5364, #203a43);
+    color: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.card p {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.chart-container {
+    margin-top: 20px;
+}
+
+.button-group {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn {
+    padding: 12px 20px;
+    margin: 10px;
+    background-color: #2c5364;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover {
+    background-color: #203a43;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Maintenance Cost Analysis</h2>
+
+    <div class="summary-cards">
+        <div class="card">
+            <h3>Total Monthly Cost</h3>
+            <p id="totalCost">₹0</p>
+        </div>
+        <div class="card">
+            <h3>Highest Cost</h3>
+            <p id="highestCost">₹0</p>
+        </div>
+        <div class="card">
+            <h3>Lowest Cost</h3>
+            <p id="lowestCost">₹0</p>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="costChart"></canvas>
+    </div>
+
+    <div class="button-group">
+        <button class="btn" onclick="downloadReport()">Download Report</button>
+        <a href="{% url 'menu' %}" class="btn">⬅ Back to Home</a>
+    </div>
+</div>
+
+<script>
+const monthlyCosts = [3000, 4500, 2500, 5000];
+const machineLabels = ["Generator", "Pump", "Compressor", "Motor"];
+
+const totalCost = monthlyCosts.reduce((sum, cost) => sum + cost, 0);
+const highestCost = Math.max(...monthlyCosts);
+const lowestCost = Math.min(...monthlyCosts);
+
+document.getElementById("totalCost").innerText = "₹" + totalCost;
+document.getElementById("highestCost").innerText = "₹" + highestCost;
+document.getElementById("lowestCost").innerText = "₹" + lowestCost;
+
+const ctx = document.getElementById("costChart").getContext("2d");
+
+new Chart(ctx, {
+    type: "bar",
+    data: {
+        labels: machineLabels,
+        datasets: [{
+            label: "Maintenance Cost (₹)",
+            data: monthlyCosts,
+            backgroundColor: monthlyCosts.map(cost => 
+                cost >= 4000 ? '#e74c3c' : '#2ecc71'
+            ),
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// Real CSV Download
+function downloadReport() {
+    let csvContent = "Machine,Maintenance Cost (₹)\n";
+    machineLabels.forEach((label, index) => {
+        csvContent += `${label},${monthlyCosts[index]}\n`;
+    });
+    csvContent += `\nTotal,${totalCost}`;
+
+    const blob = new Blob([csvContent], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.setAttribute("hidden", "");
+    a.setAttribute("href", url);
+    a.setAttribute("download", "Maintenance_Cost_Report.csv");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+</script>
+
+</body>
+</html>

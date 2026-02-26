@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Maintenance Predictor - Admin Panel</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== Global Styles ===== */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(to right, #283048, #859398);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+h2 {
+    text-align: center;
+    color: #243b55;
+    margin-bottom: 25px;
+    font-size: 32px;
+    text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+}
+
+/* ===== Container ===== */
+.admin-container {
+    max-width: 700px;
+    width: 100%;
+    background-color: #ffffff;
+    padding: 35px 25px;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* ===== Fade In Animation ===== */
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(-20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Menu List ===== */
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    background-color: #f5f7fa;
+    margin-bottom: 15px;
+    padding: 18px 25px;
+    border-radius: 12px;
+    font-size: 18px;
+    color: #2c5364;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+li:hover {
+    background-color: #2c5364;
+    color: #ffffff;
+    transform: translateX(8px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* ===== Icons ===== */
+li::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    margin-right: 15px;
+    background-size: cover;
+}
+
+li:nth-child(1)::before { background-image: url('https://img.icons8.com/ios-filled/50/2c5364/user-group-man-man.png'); }
+li:nth-child(2)::before { background-image: url('https://img.icons8.com/ios-filled/50/2c5364/machine.png'); }
+li:nth-child(3)::before { background-image: url('https://img.icons8.com/ios-filled/50/2c5364/settings.png'); }
+li:nth-child(4)::before { background-image: url('https://img.icons8.com/ios-filled/50/2c5364/activity-log.png'); }
+
+/* ===== Ripple Effect ===== */
+li:after {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: rgba(255,255,255,0.3);
+    display: block;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0);
+    transition: transform 0.6s, opacity 1s;
+}
+
+li:active:after {
+    transform: scale(2.5);
+    opacity: 1;
+    transition: 0s;
+}
+
+/* ===== Status Message ===== */
+.status {
+    margin-top: 25px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    color: #203a43;
+    min-height: 22px;
+    transition: all 0.4s ease;
+}
+
+/* ===== Back to Home Button ===== */
+.back-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    color: #2c5364;
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    width: 200px;
+    margin: 30px auto 0 auto;
+    transition: background 0.3s, color 0.3s;
+    text-align: center;
+}
+
+.back-btn:hover {
+    background: #2c5364;
+    color: #fff;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 500px) {
+    .admin-container {
+        padding: 25px 15px;
+    }
+
+    li {
+        font-size: 16px;
+        padding: 15px 20px;
+    }
+
+    li::before {
+        width: 24px;
+        height: 24px;
+        margin-right: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin-container">
+    <h2>Admin Control Panel</h2>
+
+    <ul>
+        <li onclick="adminAction('Users')">Manage Users</li>
+        <li onclick="adminAction('Machines')">Manage Machines</li>
+        <li onclick="adminAction('Rules')">Set Maintenance Rules</li>
+        <li onclick="adminAction('Logs')">View Logs</li>
+    </ul>
+
+    <div class="status" id="statusMessage"></div>
+
+    <!-- Back to Home Button -->
+    <a href="{% url 'menu' %}"  class="back-btn">⬅ Back to Home</a>
+</div>
+
+<script>
+function adminAction(action) {
+    const status = document.getElementById("statusMessage");
+    status.innerText = action + " module selected (Frontend simulation).";
+
+    // Simple animation: fade-in text
+    status.style.opacity = 0;
+    setTimeout(() => { status.style.opacity = 1; }, 50);
+}
+</script>
+
+</body>
+</html>
